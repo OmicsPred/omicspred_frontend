@@ -33,7 +33,7 @@ const SearchDocs = () => {
                 <li key="traits">Molecular traits (Gene, Protein, Metabolite)</li>
                 <li key="pathways">Pathways</li>
                 <li key="phenotypes">Phenotypes</li>
-                <li key="tissues">Tissues</li>
+                <li key="tissues">Cells & Tissues</li>
             </ul>
             <div className='d-flex mt-3 mb-4'>
                 <Note msg={<>The results are limited to the <span className="fw-bold">50</span> best hits.</>}/>
@@ -131,11 +131,11 @@ const SearchDocs = () => {
                         </td>
                     </tr>
                     <tr>
-                        <td className="fw-bold">{element_icon('tissue')}Tissues</td>
+                        <td className="fw-bold">{element_icon('tissue')}Cells & Tissues</td>
                         <td>
                             <ul className="ps-4 mb-0">
-                                <li>Tissue ontology ID (e.g. Uberon ID)</li>
-                                <li>Tissue name</li>
+                                <li>Cell or tissue ontology ID (e.g. Uberon ID)</li>
+                                <li>Cell or tissue name</li>
                                 <li>Description</li>
                             </ul>
                         </td>

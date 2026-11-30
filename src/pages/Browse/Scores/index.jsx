@@ -1,15 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Sliders } from 'react-bootstrap-icons';
 import FormLabel from '@mui/material/FormLabel';
-
 import { scores_columns } from '../../../components/table/columns/scores';
 import { common_column_groups } from '../../../components/table/columns/common';
 import DataTableServer from '../../../components/table/DataTableServer';
 import { fetch_count_data, browse_title } from '../components/Browse';
 import restApiCall from '../../../components/RestAPI';
-import { ToggleCard, consoleDev, sort_case_insensitive } from '../../../components/Generic';
+import { ToggleCard, sort_case_insensitive } from '../../../components/Generic';
 import { select_form, input_form, radio_form } from '../../../components/Form';
-import { molecular_trait_types } from '../../../components/Common';
+import { molecular_trait_types, get_filtered_endpoint } from '../../../components/Common';
 
 
 function Scores() {
@@ -26,6 +25,7 @@ function Scores() {
     const [selectedOmicsType, setSelectedOmicsType] = useState('');
     const [selectedTissue, setSelectedTissue] = useState('')
     const [selectedMolecularTraitType, setSelectedMolecularTraitType] = useState('Gene');
+    const [filterSelection, setFilterSelection] = useState({'mt_type': selectedMolecularTraitType});
 
     const data_type = 'score';
 
@@ -85,73 +85,49 @@ function Scores() {
         }
     }
 
-    const get_url_endpoint = () => {
-        let endpoint_suffix = url_suffix;
-        let filters_list = []
-
-        if (IDInput && IDInput.length > 0) {
-            filters_list.push(`score_id:${IDInput}`)
-        }
-        if (molecularTrait && molecularTrait.length > 0) {
-            filters_list.push(`mt_id:${molecularTrait}`)
-            filters_list.push(`mt_type:${selectedMolecularTraitType}`)
-        }
-        if (selectedPlatform && selectedPlatform.length > 0) {
-            filters_list.push(`platform:${selectedPlatform}`)
-        }
-        if (selectedOmicsType && selectedOmicsType.length > 0) {
-            filters_list.push(`omics_type:${selectedOmicsType}`)
-        }
-        if (selectedPublication && selectedPublication.length > 0) {
-            filters_list.push(`publication:${selectedPublication}`)
-        }
-        if (selectedTissue && selectedTissue.length > 0) {
-            filters_list.push(`tissue:${selectedTissue}`)
-        }
-        if (filters_list.length > 0) {
-            endpoint_suffix += (!endpoint_suffix.includes('?')) ? '?' : '&';
-            endpoint_suffix += 'table_filter='+filters_list.join(';')
-        }
-        consoleDev("NEW URL: "+endpoint_suffix);
-        return endpoint_suffix;
+    const updateFilterSelection = (type,value) => {
+        let filter_selection = filterSelection
+        filter_selection[type] = value
+        setFilterSelection(filter_selection);
     }
 
     const updateScoreEndpoint = () => {
-        setScoreEndpoint(get_url_endpoint());
+        setScoreEndpoint(get_filtered_endpoint(url_suffix,filterSelection))
     }
 
     const handleIDInput = async (event) => {
         setIDInput(event.target.value.trim());
-    }
-
-    const handlePlatformChange = async (event) => {
-        setSelectedPlatform(event.target.value);
-    }
-
-    const handleOmicsTypeChange = async (event) => {
-        setSelectedOmicsType(event.target.value);
+		updateFilterSelection('score_id',event.target.value);
     }
 
     const handlePublicationChange = async (event) => {
         setSelectedPublication(event.target.value);
+        updateFilterSelection('publication',event.target.value);
+    }
+
+    const handlePlatformChange = async (event) => {
+        setSelectedPlatform(event.target.value);
+        updateFilterSelection('platform',event.target.value);
+    }
+
+    const handleOmicsTypeChange = async (event) => {
+        setSelectedOmicsType(event.target.value);
+        updateFilterSelection('omics_type',event.target.value);
     }
 
     const handleTissueChange = async (event) => {
         setSelectedTissue(event.target.value);
+        updateFilterSelection('tissue',event.target.value);
     }
 
     const handleMolecularTraitTypeChange = async (event) => {
         setSelectedMolecularTraitType(event.target.value);
+		updateFilterSelection('mt_type',event.target.value);
     }
 
     const handleMolecularTraitInput = async (event) => {
         setMolecularTrait(event.target.value.trim());
-        // if (event.target.value.length > 2) { // OPGSXXXXXX
-        //     console.log("MT INPUT: "+event.target.value);
-        // }
-        // else {
-        //      console.log("MT INPUT: too short!");
-        // }
+		updateFilterSelection('mt_id',event.target.value);
     }
 
     useEffect(() => {
@@ -177,7 +153,7 @@ function Scores() {
                     <div className='d-flex mb-2'>
                         <div className="card p-0 me-3">
                             <ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span>Scores filter</span></>} id='filter_div' type='button_blue' open='1'/>
-                            <div className="card-body d-table-cell p-2" id='filter_div'>
+                            <div className="card-body d-inline p-2" id='filter_div'>
                                 <div className="card-text">
                                     <div className='op_filter_container_3'>
                                         <div className='compact_form'>
@@ -192,12 +168,15 @@ function Scores() {
                                             {select_form('Omics Type',selectedOmicsType,omicsTypes,handleOmicsTypeChange)}
                                         </div>
                                         <div className='compact_form'>
+                                            {/* Cell/Tissue */}
                                             <div>
-                                                <FormLabel id="metadata_label" className='op_form_label'>Tissue/Score</FormLabel>
+                                                <FormLabel id="tissue_label" className='op_form_label'>Cell & Tissue</FormLabel>
                                             </div>
-                                            {/* Tissue */}
-                                            {select_form('Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)}
+                                            {select_form('Cell & Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)}
                                             {/* OmicsPred ID / Name */}
+                                            <div className='mt-2'>
+                                                <FormLabel id="score_label" className='op_form_label'>Genetic Score</FormLabel>
+                                            </div>
                                             {input_form('OmicsPred ID / Name','opgs_id',IDInput,handleIDInput)}
                                         </div>
                                         <div className='compact_form'>

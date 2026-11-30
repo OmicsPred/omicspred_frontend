@@ -1,5 +1,5 @@
 import { DataGrid } from '@mui/x-data-grid';
-import { CustomToolbar } from "./TableToolbar";
+import { CustomToolbar, CustomToolbarNoSearch } from "./TableToolbar";
 
 const DataTable = (props) => {
 
@@ -86,6 +86,7 @@ const DataTable = (props) => {
                     rows={props.data}
                     getRowId={(row) => getRowId(row)}
                     getRowHeight={() => row_height_settings}
+                    getEstimatedRowHeight={() => 100}
                     // sx={{ '--DataGrid-overlayHeight': '200px' }}
                     getRowClassName={(params) => params.row.evaluation_type && params.row.evaluation_type == 'Training' ? 'training_row':''} // Highlight the training rows
                     ignoreDiacritics // Ignore accents for quick search
@@ -102,7 +103,7 @@ const DataTable = (props) => {
                         },
                     }}
                     slots={{
-                        toolbar: table_toolbar
+                        toolbar: props.nosearchbar ? CustomToolbarNoSearch : table_toolbar
                     }}
                     sx={{ maxHeight: 900 }}
                     // slots={{

@@ -37,7 +37,7 @@ function Header() {
                                 <NavDropdown.Item href="/datasets">Datasets</NavDropdown.Item>
                                 <NavDropdown.Item href="/platforms">Platforms</NavDropdown.Item>
                                 <NavDropdown.Item href="/pathways">Pathways</NavDropdown.Item>
-                                <NavDropdown.Item href="/tissues">Tissues</NavDropdown.Item>
+                                <NavDropdown.Item href="/tissues">Cells & Tissues</NavDropdown.Item>
                             </NavDropdown>
                             <NavDropdown title="Phenotype" id="phenotype-nav-dropdown" renderMenuOnMount={true}>
                                 <NavDropdown.Item href="/phenotypes">Browse Phenotypes</NavDropdown.Item>

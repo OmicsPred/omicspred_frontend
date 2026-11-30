@@ -1,21 +1,84 @@
-import { ChevronRight, CodeSlash } from 'react-bootstrap-icons';
+import { useState, useEffect } from 'react';
+import FormLabel from '@mui/material/FormLabel';
+import { ChevronRight, CodeSlash, Sliders } from 'react-bootstrap-icons';
+import restApiCall from '../../components/RestAPI';
 import DataTableFromRestApi from "../../components/table/DataTableFromRestApi";
 import { datasets_columns, datasets_phewas_columns } from "../../components/table/columns/datasets";
 import Href from '../../components/Href';
-import { PageTitleSimple, TableOfContent, op_subtitle_no_asso, phewas_mention, url_tooltip } from '../../components/Common';
-import { Note, ToggleDiv } from '../../components/Generic';
+import { PageTitleSimple, TableOfContent, op_subtitle_no_asso, phewas_mention, url_tooltip, get_filtered_endpoint } from '../../components/Common';
+import { Note, ToggleDiv, ToggleCard, sort_case_insensitive } from '../../components/Generic';
 import { download_labels } from '../../components/Downloads';
+import { select_form } from '../../components/Form';
 
 
 function Downloads() {
     const url_suffix = 'dataset/all';
     const url_suffix_phewas = 'dataset/all?only_phewas=1';
 
+    const [publications, setPublications] = useState({});
+    const [platforms, setPlatforms] = useState([]);
+    const [omicsTypes, setOmicsTypes] = useState([]);
+    const [tissues, setTissues] = useState({});
+    const [tissuesLabels, setTissuesLabels] = useState([]);
+    const [selectedPublication, setSelectedPublication] = useState('');
+    const [selectedPlatform, setSelectedPlatform] = useState('');
+    const [selectedOmicsType, setSelectedOmicsType] = useState('');
+    const [selectedTissue, setSelectedTissue] = useState('')
+    const [downloadsEndpoint, setDownloadsEndpoint] = useState(url_suffix);
+    const [filterSelection, setFilterSelection] = useState({});
+
     const project_name = process.env.PROJECT_NAME
+
+    const box_prefix = 'https://app.box.com/shared/static/';
 
     const table_of_content = {
         'genetic_scores': 'Genetic scores',
         'phewas_associations': 'PheWAS associations'
+    }
+
+    const fetchPublications = async () => {
+        const publications = await restApiCall('publication/all');
+        if (publications.results) {
+            let publications_data = {};
+            for (let i=0; i<publications.results.length; i++) {
+                const publication = publications.results[i];
+                publications_data[publication.id] = publication.id+' - '+publication.firstauthor;
+            }
+            setPublications(publications_data);
+        }
+    }
+
+    const fetchPlatforms = async () => {
+        const platforms = await restApiCall('platform/all');
+        if (platforms.results) {
+            let platforms_data = {};
+            let omics_types_list = [];
+            for (let i=0; i<platforms.results.length; i++) {
+                const platform_item = platforms.results[i];
+                const platform_type = platform_item.type;
+                platforms_data[platform_item.name] = platform_type;
+                if (!omics_types_list.includes(platform_type)) {
+                    omics_types_list.push(platform_type);
+                }
+            }
+            setPlatforms(platforms_data);
+            setOmicsTypes(omics_types_list.sort());
+        }
+    }
+
+    const fetchTissues = async () => {
+        const tissues = await restApiCall('tissue/all');
+        if (tissues.results) {
+            let tissue_data = {};
+            for (let i=0; i<tissues.results.length; i++) {
+                const tissue = tissues.results[i];
+                tissue_data[tissue.label] = tissue.id;
+            }
+            const tissue_label = Object.keys(tissue_data);
+            setTissues(tissue_data);
+            const sorted_labels = sort_case_insensitive(tissue_label)
+            setTissuesLabels(sorted_labels);
+        }
     }
 
     const rest_api_doc = () => {
@@ -29,7 +92,45 @@ function Downloads() {
         )
     }
 
-    const box_prefix = 'https://app.box.com/shared/static/';
+    const updateFilterSelection = (type,value) => {
+        let filter_selection = filterSelection
+        filter_selection[type] = value
+        setFilterSelection(filter_selection);
+    }
+
+    const updateDownloadsEndpoint = () => {
+        setDownloadsEndpoint(get_filtered_endpoint(url_suffix,filterSelection))
+    }
+
+    const handlePublicationChange = async (event) => {
+        setSelectedPublication(event.target.value);
+        updateFilterSelection('publication',event.target.value);
+    }
+
+    const handlePlatformChange = async (event) => {
+        setSelectedPlatform(event.target.value);
+        updateFilterSelection('platform',event.target.value);
+    }
+
+    const handleOmicsTypeChange = async (event) => {
+        setSelectedOmicsType(event.target.value);
+        updateFilterSelection('omics_type',event.target.value);
+    }
+
+    const handleTissueChange = async (event) => {
+        setSelectedTissue(event.target.value);
+        updateFilterSelection('tissue',event.target.value);
+    }
+
+    useEffect(() => {
+        fetchPlatforms();
+        fetchPublications();
+        fetchTissues();
+    },[])
+
+    useEffect(() => {
+        updateDownloadsEndpoint();
+    },[selectedPublication, selectedPlatform, selectedOmicsType, selectedTissue])
 
     const file_links_in_rest_api_endpoint = () => {
         const endpoint = '/api/dataset/OPD000001'
@@ -144,9 +245,42 @@ function Downloads() {
                     <Note msg={file_links_in_rest_api_endpoint()}/>
                 </div>
 
-                <h6 className='mt-4 mb-3' id='data_files'><b>Data files availability by dataset:</b></h6>
+                <h6 className='mt-4 mb-2' id='data_files'><b>Data files availability by dataset:</b></h6>
+
+                <div className='d-flex mb-3'>
+                    <div className="card p-0 me-3">
+                        <ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span className='mt-1'>Downloads filter</span></>} id='filter_div' type='button_blue' open='0'/>
+                        <div className="card-body d-none p-2" id='filter_div'>
+                            <div className="card-text">
+                                <div className='op_filter_container_3'>
+                                    <div className='compact_form'>
+                                        <div>
+                                            <FormLabel id="study_label" className='op_form_label'>Publication</FormLabel>
+                                        </div>
+                                        {/* Publication */}
+                                        {select_form('Publication',selectedPublication,publications,handlePublicationChange)}
+                                        <div>
+                                            <FormLabel id="tissue_label" className='op_form_label'>Cell & Tissue</FormLabel>
+                                        </div>
+                                        {/* Cell/Tissue */}
+                                        {select_form('Cell & Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)}
+                                    </div>
+                                    <div className='compact_form'>
+                                        <div>
+                                            <FormLabel id="study_label" className='op_form_label'>Study type</FormLabel>
+                                        </div>
+                                        {/* Platform */}
+                                        {select_form('Platform',selectedPlatform,platforms,handlePlatformChange)}
+                                        {/* Omics Type */}
+                                        {select_form('Omics Type',selectedOmicsType,omicsTypes,handleOmicsTypeChange)}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div className='mt-2'>
-                    <DataTableFromRestApi table_key="datasets" url_suffix={url_suffix} columns={datasets_columns} col_for_ids={dataset_cols_ids} expanded_search="1"/>
+                    <DataTableFromRestApi key={downloadsEndpoint} table_key="datasets" url_suffix={downloadsEndpoint} columns={datasets_columns} col_for_ids={dataset_cols_ids} nosearchbar="1"/>
                 </div>
             </div>
 

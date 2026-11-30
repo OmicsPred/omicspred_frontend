@@ -79,7 +79,7 @@ function Documentation() {
             ]
         },
         'Genetic Score': {
-            'label': 'score',
+            'label': 'genetic_score',
             'desc': 'Each Genetic Score in the database is given a unique '+project_name+' ID to identify it. The following information is extracted, and associated with each Genetic Score in '+project_name+':',
             'struct': [
                 {'name': project_name+' ID', 'desc': 'Unique identifier created for the genetic score in '+project_name+'.'},
@@ -101,7 +101,7 @@ function Documentation() {
         },
         'Dataset': {
             'label': 'dataset',
-            'desc': 'In '+project_name+', a dataset is a set of genetic scores, within a same study, that have a common platform and tissue. In most cases, the genetic scores share the same ancestry.',
+            'desc': 'In '+project_name+', a dataset is a set of genetic scores, within a same study, that have a common platform and cell/tissue. In most cases, the genetic scores share the same ancestry.',
             'struct': [
                 {'name': project_name+' Dataset ID (OPD)', 'desc': 'Unique identifier created for the dataset entries in '+project_name+'.'},
                 {'name': 'Dataset Name', 'desc': 'Name of the dataset (if available).'},
@@ -113,7 +113,8 @@ function Documentation() {
                 {'name': 'Genetic Score Development Method', 'desc': 'The name or description of the method or computational algorithm used to develop the Genetic Scores of this dataset.'},
                 {'name': 'Genetic Score Count', 'desc': 'Number of Genetic Scores associated with the dataset'},
                 {'name': 'PheWAS Count', 'desc': 'Number of PheWAS associated with the Genetic Scores of the dataset'},
-                {'name': 'Tissue', 'desc': 'Biological tissue collected to be analyzed on the platform'},
+                {'name': 'Reported cell/tissue', 'desc': 'Biological cell or tissue collected to be analyzed on the platform, as reported by the authors'},
+                {'name': 'Mapped cell/tissue', 'desc': 'Reported cell/tissue mapped to an ontology for grouping and comparison across '+project_name+' data'},
                 {'name': 'Training Sample(s)', 'desc': 'Set of Samples used to create and train the Genetic Scores in the dataset'},
                 {'name': 'Validation Sample(s)', 'desc': 'Set of Samples used to validate the Genetic Scores in the dataset'},
                 // {'name': 'Species', 'desc': 'Species targeted in this study'},
@@ -130,7 +131,7 @@ function Documentation() {
             'desc': 'Each evaluation of a Genetic Score is stored as Performance Metric, with information about the linked Genetic Score and Sample information',
             'struct': [
                 {'name': 'Genetic Score', 'desc': 'Associated Genetic Score'},
-                {'name': 'Dataset', 'desc': 'Associated Dataset (includes Publication, Platform and Tissue)'},
+                {'name': 'Dataset', 'desc': 'Associated Dataset (includes Publication, Platform and Cell/Tissue)'},
                 {'name': 'Sample', 'desc': 'Associated Sample'},
                 {'name': 'Cohort label', 'desc': 'Shortcut to retrieve the cohort short name/label'},
                 {'name': 'Metric value', 'desc':
@@ -188,18 +189,19 @@ function Documentation() {
                 {'name': <div className='d-flex justify-content-between'><span>Pathways</span><span><span className='ms-2'>{gene}</span><span className='ms-1'>{protein}</span><span className='ms-1'>{metabolite}</span></span></div>, 'desc': 'Associated Pathways.'},
             ]
         },
-        'Tissue': {
-            'label': 'tissue',
+        'Cell & Tissue': {
+            'label': 'cell_tissue',
             'desc': '', // Replaced by some text in the 'fetchExternalSources()' function
             'struct': [
                 {'name': 'Identifier', 'desc': 'External identifier from the ontology (e.g. EFO)'},
-                {'name': 'Label', 'desc': 'Tissue short name/label'},
-                {'name': 'Description', 'desc': 'Detailed description of the Tissue'},
-                {'name': 'URL', 'desc': 'External URL to the ontology entry'}
+                {'name': 'Label', 'desc': 'Cell or tissue short name/label'},
+                {'name': 'Description', 'desc': 'Detailed description of the cell or tissue'},
+                {'name': 'URL', 'desc': 'External URL to the ontology entry'},
+                {'name': 'type', 'desc': 'Type of the ontology entry (cell, tissue)'},
             ],
             'link': {
                 'url': '/tissues',
-                'label': 'Browse Tissues'
+                'label': 'Browse Cells & Tissues'
             }
         },
         'Phenotype': {
@@ -278,9 +280,9 @@ function Documentation() {
             documentation_op['Phenotype'].desc = <>
                 <p>Phenotypes used in the Phenome-wide association analysis (PheWAS) part of {project_name}. All the phenotypes are mapped to the <Href text="EFO ontology" href={es_data['EFO'].url}/> (version <code>{es_data['EFO'].version}</code>) to facilitate grouping and comparability.</p>
             </>
-            // Tissue
-            documentation_op['Tissue'].desc = <>
-                <p>Tissue entries are mapped the <Href text="EFO ontology" href={es_data['EFO'].url}/> (version <code>{es_data['EFO'].version}</code>) in order to facilitate the tissue comparaison, grouping and filtering.</p>
+            // Cell & Tissue
+            documentation_op['Cell & Tissue'].desc = <>
+                <p>Cell and tissue entries are mapped the <Href text="EFO ontology" href={es_data['EFO'].url}/> (version <code>{es_data['EFO'].version}</code>) in order to facilitate the cell/tissue comparaison, grouping and filtering.</p>
             </>
             // Molecular traits
             documentation_op['Molecular Trait'].external_source = <>

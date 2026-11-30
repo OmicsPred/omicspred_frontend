@@ -85,7 +85,8 @@ function Dataset() {
                 {datasetData.name ? <tr><td>Name</td><td>{datasetData.name}</td></tr> : ''}
                 <tr><td>Publication</td><td>{internal_publication_link(datasetData.publication, 1)}</td></tr>
                 <tr><td>Platform</td><td>{internal_platform_link(datasetData.platform, 1)}</td></tr>
-                <tr><td>Tissue </td><td>{internal_tissue_link(datasetData.tissue, 1)}</td></tr>
+                { datasetData.reported_cell_tissue ? <tr><td>Reported Cell/Tissue</td><td>{datasetData.reported_cell_tissue}</td></tr> : ''}
+                <tr><td>Mapped Cell/Tissue</td><td>{internal_tissue_link(datasetData.tissue, 1)}</td></tr>
                 <tr><td>Method</td><td>{datasetData.method_name}</td></tr>
                 <tr><td>Training window</td><td>{datasetData.training_window}</td></tr>
                 { datasetData.study_url ? <tr><td>External link to study</td><td><Href text={datasetData.study_url} href={datasetData.study_url}/></td></tr> : ''}
@@ -144,10 +145,7 @@ function Dataset() {
                 }
                 break;
             case 'Transcriptomics':
-                if (platform_name in transcriptomics_dataset_columns) {
-                    return transcriptomics_dataset_columns[platform_name].map(object => ({ ...object }));
-                }
-                break;
+                return transcriptomics_dataset_columns.map(object => ({ ...object }));
             default:
                 return [];
         }

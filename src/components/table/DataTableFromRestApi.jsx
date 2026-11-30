@@ -12,9 +12,10 @@ const DataTableFromRestApi = (props) => {
     useEffect(() => {
         (async () => {
             const data = await restApiCallPaginated(props.url_suffix);
-            // consoleDev(dataset);
-            if (data && data.length > 0) {
-                setTableData(data);
+            if (data) {
+                if (data.length > 0) {
+                    setTableData(data);
+                }
                 // Check when the Rest API call is done
                 if (data != undefined) {
                     setRestApiDone(true);
@@ -27,12 +28,10 @@ const DataTableFromRestApi = (props) => {
         <>
             {
                 restApiDone == true ?
-                (tableData && tableData.length ?
                 <>
                     {props.title && props.type ? op_subtitle(props.type,props.title,tableData.length) : ''}
-                    <DataTable key={props.table_key} data={tableData} columns={props.columns} groups={props.groups} col_for_ids={props.col_for_ids} expanded_search={props.expanded_search}/>
-                </> : <div>No data found</div>
-                ) : loading_data()
+                    <DataTable key={props.table_key} data={tableData} columns={props.columns} groups={props.groups} col_for_ids={props.col_for_ids} expanded_search={props.expanded_search} nosearchbar={props.nosearchbar}/>
+                </> : loading_data()
             }
         </>
     )

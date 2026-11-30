@@ -471,7 +471,7 @@ export const common_cols = {
     },
     'tissue_label': {
         field: 'tissue__label',
-        headerName: 'Tissue',
+        headerName: 'Mapped Cell/Tissue',
         minWidth: 150,
         // flex: 1,
         renderCell: (params) => {
@@ -1793,6 +1793,19 @@ export const cohort_cols = {
             }
         }
     },
+    'MSSM_PsychAD': {
+        'R2': {
+            field: 'MSSM_PsychAD_R2',
+            headerClassName: 'col_border_left',
+
+            renderHeader: () => {
+                return r2_col_header_label();
+            },
+            valueGetter: (value, row) => {
+                return cohort_valueGetter(row,'MSSM_PsychAD','R2');
+            }
+        }
+    },
     'NSPHS': {
         'R2': {
             field: 'NSPHS_R2',
@@ -2048,6 +2061,11 @@ export const common_column_groups = {
     'MEC_MA': {
         groupId: 'MEC MA',
         children: [{ field: 'MEC_MA_R2' }, { field: 'MEC_MA_Rho' }, { field: 'MEC_MA_Match Rate' }],
+        headerClassName: 'col_border_left'
+    },
+    'MSSM_PsychAD': {
+        groupId: 'MSSM PsychAD',
+        children: [{ field: 'MSSM_PsychAD_R2' }],
         headerClassName: 'col_border_left'
     },
     'JHS': {

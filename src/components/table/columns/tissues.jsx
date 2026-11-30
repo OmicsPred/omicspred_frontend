@@ -1,6 +1,7 @@
 import Href from "../../Href";
 import { common_cols, omicspred_internal_link } from "./common";
 import { display_efo_description } from '../../Common';
+import { firstLetterUc } from '../../Generic';
 
 const default_cell_value = process.env.DEFAULT_CELL_VALUE;
 
@@ -8,7 +9,7 @@ const default_cell_value = process.env.DEFAULT_CELL_VALUE;
 export const tissues_columns = [
     {
         field: 'label',
-        headerName: 'Tissue name',
+        headerName: 'Cell/Tissue name',
         minWidth: 150,
         // flex: 1,
         renderCell: (params) => {
@@ -19,13 +20,23 @@ export const tissues_columns = [
     },
     {
         field: 'id',
-        headerName: 'Tissue ID',
+        headerName: 'Cell/Tissue ID',
         minWidth: 170,
         // flex: 1,
         renderCell: (params) => {
             const tissue_id = params.row.id;
             const tissue_url = params.row.url;
             return <Href href={tissue_url} text={tissue_id} />;
+        },
+        valueGetter: (value) => { return value }
+    },
+    {
+        field: 'type',
+        headerName: 'Type',
+        minWidth: 100,
+        // flex: 1,
+        renderCell: (params) => {
+            return firstLetterUc(params.row.type);
         },
         valueGetter: (value) => { return value }
     },

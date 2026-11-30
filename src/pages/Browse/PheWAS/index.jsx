@@ -6,11 +6,11 @@ import DataTableServer from '../../../components/table/DataTableServer';
 import { phewas_cols } from '../../../components/table/columns/phenotype';
 import Href from '../../../components/Href';
 import { PageTitle, phewas_mention } from '../../../components/Common';
-import { ToggleCard, consoleDev } from '../../../components/Generic';
+import { ToggleCard } from '../../../components/Generic';
 import { fetch_count_data } from '../components/Browse';
 import { select_form, input_form, radio_form } from '../../../components/Form';
 import restApiCall from '../../../components/RestAPI';
-import { molecular_trait_types } from '../../../components/Common';
+import { molecular_trait_types, get_filtered_endpoint } from '../../../components/Common';
 
 
 function PheWAS() {
@@ -23,6 +23,7 @@ function PheWAS() {
     const [gwasInput, setGwasInput] = useState('');
     const [molecularTraitInput, setMolecularTraitInput] = useState('');
     const [selectedMolecularTraitType, setSelectedMolecularTraitType] = useState('Gene');
+    const [filterSelection, setFilterSelection] = useState({'mt_type': selectedMolecularTraitType});
 
     const [selectedPublication, setSelectedPublication] = useState('');
 
@@ -75,66 +76,49 @@ function PheWAS() {
         }
     }
 
-    const get_url_endpoint = () => {
-        let endpoint_suffix = url_suffix;
-        let filters_list = []
-
-        if (IDInput && IDInput.length > 0) {
-            filters_list.push(`phewas_score_id:${IDInput}`)
-        }
-        if (phenotypeInput && phenotypeInput.length > 0) {
-            filters_list.push(`phenotype:${phenotypeInput}`)
-        }
-        if (gwasInput && gwasInput.length > 0) {
-            filters_list.push(`gwas:${gwasInput}`)
-        }
-        if (selectedPlatform && selectedPlatform.length > 0) {
-            filters_list.push(`platform:${selectedPlatform}`)
-        }
-        if (selectedPublication && selectedPublication.length > 0) {
-            filters_list.push(`phewas_publication:${selectedPublication}`)
-        }
-        if (molecularTraitInput && molecularTraitInput.length > 0) {
-            filters_list.push(`phewas_mt_id:${molecularTraitInput}`)
-            filters_list.push(`phewas_mt_type:${selectedMolecularTraitType}`)
-        }
-        if (filters_list.length > 0) {
-            endpoint_suffix += '?table_filter='+filters_list.join(';')
-        }
-        consoleDev("NEW URL: "+endpoint_suffix);
-        return endpoint_suffix;
+    const updateFilterSelection = (type,value) => {
+        let filter_selection = filterSelection
+        filter_selection[type] = value
+        setFilterSelection(filter_selection);
     }
-    
+
     const updateScorePheWASEndpoint = () => {
-        setScorePheWASEndpoint(get_url_endpoint());
+        setScorePheWASEndpoint(get_filtered_endpoint(url_suffix,filterSelection));
     }
 
     const handlePublicationChange = async (event) => {
         setSelectedPublication(event.target.value);
+        updateFilterSelection('publication',event.target.value);
     }
 
     const handleIDInput = async (event) => {
         setIDInput(event.target.value.trim());
+        updateFilterSelection('score_id',event.target.value);
     }
 
     const handlePlatformChange = async (event) => {
         setSelectedPlatform(event.target.value);
+        updateFilterSelection('platform',event.target.value);
     }
 
     const handlePhenotypeInput = async (event) => {
         setPhenotypeInput(event.target.value.trim());
+        updateFilterSelection('phenotype',event.target.value);
     }
 
     const handleGWASInput = async (event) => {
         setGwasInput(event.target.value.trim());
+        updateFilterSelection('gwas',event.target.value);
     }
 
     const handleMolecularTraitTypeChange = async (event) => {
         setSelectedMolecularTraitType(event.target.value);
+        updateFilterSelection('mt_type',event.target.value);
     }
 
     const handleMolecularTraitInput = async (event) => {
         setMolecularTraitInput(event.target.value.trim());
+        updateFilterSelection('mt_id',event.target.value);
     }
 
     useEffect(() => {
@@ -159,7 +143,7 @@ function PheWAS() {
                     <div className='d-flex mb-2'>
                         <div className="card p-0 me-3">
                             <ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span>PheWAS filter</span></>} id='filter_div' type='button_blue' open='1'/>
-                            <div className="card-body d-table-cell p-2" id='filter_div'>
+                            <div className="card-body d-inline p-2" id='filter_div'>
                                 <div className="card-text">
                                     <div className='op_filter_container_3'>
                                         <div className='compact_form'>

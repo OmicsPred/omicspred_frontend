@@ -51,7 +51,7 @@ const select_items = (label, items_data, extra_item_data=undefined) => {
             return Object.keys(items_data).sort().map((item) => <MenuItem key={item+'_sel'} value={item}><Stack size="0.9em" className={"align-middle me-2 color_"+items_data[item]}/> {item}</MenuItem>);
         case 'Omics Type':
             return items_data.map((item) => <MenuItem key={item+'_sel'} value={item}><BoxFill className={"align-middle me-2 color_"+item}/> {item}</MenuItem>);
-        case 'Tissue':
+        case 'Cell & Tissue':
             return items_data.map((item) => <MenuItem key={extra_item_data[item]+'_sel'} value={extra_item_data[item]}>{item}</MenuItem>)
         default:
             return Object.keys(items_data).map((item) => <MenuItem key={item+'_sel'} value={item}>{items_data[item]}</MenuItem>)
@@ -101,8 +101,8 @@ export const radio_form = (label,selection,items_data,handleChange) => {
 const radio_items = (label_lc, items_data) => {
     switch(label_lc) {
         case 'molecular_trait':
-            return items_data.map((item) => <FormControlLabel key={item} value={item} control={<Radio />} label={<><Hexagon className={"align-middle me-1 color_"+item.toLowerCase()}/><span className="align-middle">{item}</span></>} size="small"/>);
+            return items_data.map((item) => <FormControlLabel key={item.value} value={item.value} control={<Radio />} label={<><Hexagon className={"align-middle me-1 color_"+item.label.toLowerCase()}/><span className="align-middle">{item.label}</span></>} size="small"/>);
         default:
-            return items_data.map((item) => <FormControlLabel key={item} value={item} control={<Radio />} label={item} size="small"/>);
+            return items_data.map((item) => <FormControlLabel key={item.value} value={item.value} control={<Radio />} label={item.label} size="small"/>);
     }
 }

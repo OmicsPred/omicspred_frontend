@@ -4,10 +4,10 @@ import FormLabel from '@mui/material/FormLabel';
 import { Sliders } from 'react-bootstrap-icons';
 import Href from '../../components/Href';
 import restApiCall from '../../components/RestAPI';
-import { op_title, op_subtitle, HeaderCard, display_efo_description, no_entry_found, molecular_trait_types, ancestry_labels, stages_list } from '../../components/Common';
-import { ToggleCard, ToggleID, scoresBadge, loading_data } from '../../components/Generic';
+import { op_title, op_subtitle, HeaderCard, display_efo_description, no_entry_found, molecular_trait_types, ancestry_labels, stages_list, get_filtered_endpoint } from '../../components/Common';
+import { ToggleCard, ToggleID, scoresBadge, loading_data, firstLetterUc } from '../../components/Generic';
 import AncestryLegend from '../../components/ancestry/AncestryLegend';
-import { scores_columns_for_tissue } from '../../components/table/columns/scores';
+import { scores_columns_for_cell_tissue } from '../../components/table/columns/scores';
 import DataTableServer from '../../components/table/DataTableServer';
 import DatasetTable from '../../components/DatasetTable';
 import { select_form, select_form_no_empty_value, input_form, radio_form } from '../../components/Form';
@@ -15,6 +15,7 @@ import { select_form, select_form_no_empty_value, input_form, radio_form } from 
 
 function Tissue() {
 	let { tissue } = useParams();
+	const [element, setElement] = useState('tissue')
 	const [tissueData, setTissueData] = useState()
 	const [noEntry, setNoEntry] = useState(false)
 	const [urlScore, setUrlScore] = useState('')
@@ -31,9 +32,7 @@ function Tissue() {
 	const [selectedOmicsType, setSelectedOmicsType] = useState('');
 	const [selectedPublication, setSelectedPublication] = useState('')
 	const [scoreEndpoint, setScoreEndpoint] = useState('');
-
-
-    const element = 'tissue';
+	const [filterSelection, setFilterSelection] = useState({});
 
 	const ancestry_labels_data = ancestry_labels();
 
@@ -44,6 +43,9 @@ function Tissue() {
 			const url = 'score/search?tissue_id='+data.id
             setUrlScore(url)
 			setScoreEndpoint(url);
+			if (data.type == 'cell') {
+				setElement(data.type)
+			}
 		}
 		else {
 			setNoEntry(true);
@@ -98,82 +100,60 @@ function Tissue() {
 				{ tissueData.description && tissueData.description != '[]' ?
 					<tr><td>Description</td><td>{display_efo_description(tissueData.description)}</td></tr>:''
 				}
+				<tr><td>Type</td><td>{firstLetterUc(tissueData.type)}</td></tr>
                 <tr><td># Score{tissueData.scores_count > 1 ? 's' : ''}</td><td>{scoresBadge(tissueData.scores_count)}</td></tr>
 			</>
 		)
 	}
 
-	const get_url_endpoint = () => {
-        let endpoint_suffix = urlScore;
-        let filters_list = []
-
-        // Ancestry
-		if (selectedAncestry && selectedAncestry.length > 0) {
-            filters_list.push(`anc:${selectedAncestry}`);
-			const default_stage = 'a';
-			if (selectedStage && selectedStage != default_stage) {
-				filters_list.push(`stage:${selectedStage}`);
-			}
-			else {
-                filters_list.push(`stage:${default_stage}`)
-            }
-        }
-        if (IDInput && IDInput.length > 0) {
-            filters_list.push(`score_id:${IDInput}`)
-        }
-		if (selectedPlatform && selectedPlatform.length > 0) {
-            filters_list.push(`platform:${selectedPlatform}`)
-        }
-        if (selectedOmicsType && selectedOmicsType.length > 0) {
-            filters_list.push(`omics_type:${selectedOmicsType}`)
-        }
-        if (selectedPublication && selectedPublication.length > 0) {
-            filters_list.push(`publication:${selectedPublication}`)
-        }
-        if (molecularTrait && molecularTrait.length > 0) {
-            filters_list.push(`mt_id:${molecularTrait}`)
-            filters_list.push(`mt_type:${selectedMolecularTraitType}`)
-        }
-        if (filters_list.length > 0) {
-            endpoint_suffix += '&table_filter='+filters_list.join(';')
-        }
-        return endpoint_suffix;
+	const updateFilterSelection = (type,value) => {
+        let filter_selection = filterSelection
+        filter_selection[type] = value
+        setFilterSelection(filter_selection);
     }
 
 	const updateScoreEndpoint = () => {
-        setScoreEndpoint(get_url_endpoint());
-    }
+		setScoreEndpoint(get_filtered_endpoint(urlScore,filterSelection))
+	}
+
+	const handleAncestryChange = async (event) => {
+		setSelectedAncestry(event.target.value);
+		updateFilterSelection('anc',event.target.value);
+	}
+
+	const handleStageChange = async (event) => {
+		setSelectedStage(event.target.value);
+		updateFilterSelection('stage',event.target.value);
+	}
 
     const handleIDInput = async (event) => {
         setIDInput(event.target.value.trim());
+		updateFilterSelection('score_id',event.target.value);
     }
 
 	const handlePlatformChange = async (event) => {
         setSelectedPlatform(event.target.value);
+		updateFilterSelection('platform',event.target.value);
     }
 
     const handleOmicsTypeChange = async (event) => {
         setSelectedOmicsType(event.target.value);
+		updateFilterSelection('omics_type',event.target.value);
     }
 
     const handlePublicationChange = async (event) => {
         setSelectedPublication(event.target.value);
+		updateFilterSelection('publication',event.target.value);
     }
 
     const handleMolecularTraitTypeChange = async (event) => {
         setSelectedMolecularTraitType(event.target.value);
+		updateFilterSelection('mt_type',event.target.value);
     }
 
     const handleMolecularTraitInput = async (event) => {
         setMolecularTrait(event.target.value.trim());
-    }
-
-    const handleAncestryChange = async (event) => {
-        setSelectedAncestry(event.target.value);
-    }
-
-    const handleStageChange = async (event) => {
-        setSelectedStage(event.target.value);
+		updateFilterSelection('mt_id',event.target.value);
     }
 
 	useEffect(() => {
@@ -202,8 +182,8 @@ function Tissue() {
 								<ToggleID title={op_subtitle('hl','Dataset',datasetData.length)} id='dataset_table' type='header' target='datasets table' open='1'/>
 							</div>
 							<div className='mb-3'>
-								<div className='d-flex d-table-cell mb-5' id='dataset_table'>
-									<DatasetTable data={datasetData} page="tissue" key='datasets' />
+								<div className='d-inline mb-5' id='dataset_table'>
+									<DatasetTable data={datasetData} page={element} key='datasets' />
 								</div>
 							</div>
 						</> : ''
@@ -219,7 +199,7 @@ function Tissue() {
 									<div className="card p-0 me-3">
 										{/* <div className="card-header"><h6 className="mb-0">Ancestry filter</h6></div> */}
 										<ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span className='mt-1'>Scores filter</span></>} id='filter_div' type='button_blue' open='1'/>
-										<div className="card-body d-table-cell p-2" id='filter_div'>
+										<div className="card-body d-inline p-2" id='filter_div'>
 											<div className="card-text">
 												<div className='op_filter_container_3'>
 													<div className='compact_form'>
@@ -265,7 +245,7 @@ function Tissue() {
 								</div></div>
 							</div>
 							<div>
-								<DataTableServer key={scoreEndpoint} table_key="tissue_score" title='score' type='score' url_suffix={scoreEndpoint} columns={scores_columns_for_tissue} nosearchbar='1'/>
+								<DataTableServer key={scoreEndpoint} table_key="tissue_score" title='score' type='score' url_suffix={scoreEndpoint} columns={scores_columns_for_cell_tissue} nosearchbar='1'/>
 							</div>
 						</div> : ''
 					}

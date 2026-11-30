@@ -55,7 +55,7 @@ const Stats = () => {
             case 'Platforms':
                 icon = <Stack className='me-2' size="20px"/>;
                 break;
-            case 'Tissues':
+            case 'Cells & Tissues':
                 icon = <Lungs className='me-2' size="20px"/>;
                 break;
             case 'Publications':
@@ -132,7 +132,7 @@ const Stats = () => {
                             { pathwaysCount && pathwaysCount > 0 ? display_count_block('Pathways',pathwaysCount,'/pathways') : ''}
                             { platformsCount && platformsCount > 0 ? display_count_block('Platforms',platformsCount,'/platforms') : ''}
                             { datasetsCount && datasetsCount > 0 ? display_count_block('Datasets',datasetsCount,'/datasets') : ''}
-                            { tissuesCount && tissuesCount > 0 ? display_count_block('Tissues',tissuesCount,'/tissues') : ''}
+                            { tissuesCount && tissuesCount > 0 ? display_count_block('Cells & Tissues',tissuesCount,'/tissues') : ''}
                             { publicationsCount && publicationsCount > 0 ? display_count_block('Publications',publicationsCount,'/publications') : ''}
                         </div>
                     </div>
