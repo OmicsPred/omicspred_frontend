@@ -1,13 +1,17 @@
 import { Bezier2, Book, ChevronRight, ClipboardData, BoxFill, Stack, Hexagon, HexagonFill, Lungs, PersonArmsUp, LayersFill, PeopleFill } from 'react-bootstrap-icons';
 import { cohort_cols, common_column_groups } from './table/columns/common';
-import { ToggleDiv, ToggleText, TooltipText, thousandifyNumber, firstLetterUc } from './Generic';
+import { ToggleDiv, ToggleText, TooltipText, thousandifyNumber, firstLetterUc, consoleDev } from './Generic';
 import DocumentHead from './DocumentHead';
 import Href from "./Href";
 
 
 const max_cohort_additional = 25
 
-export const molecular_trait_types = ['Gene','Protein','Metabolite']
+export const molecular_trait_types = [
+    {'label': 'Gene', 'value': 'Gene'},
+    {'label': 'Protein', 'value': 'Protein'},
+    {'label': 'Metabolite', 'value': 'Metabolite'}
+]
 
 export const stages_list = {
     'a': 'Any stage',
@@ -15,6 +19,12 @@ export const stages_list = {
     't': 'Training',
     'v': 'Validation'
 }
+
+export const cell_tissue_types = [
+    {'label': 'All', 'value': 'cell_tissue'},
+    {'label': 'Cell', 'value': 'cell'},
+    {'label': 'Tissue', 'value': 'tissue'}
+]
 
 export const internal_publication_link = (publication, show_icon) => {
     const opp_id = publication.id
@@ -179,7 +189,7 @@ export const PageTitle = (props) => {
             case 'publications':
                 prefix = <Book className={'op_title_prefix '+color_class}/>
                 break;
-            case 'tissues':
+            case 'tissues': case 'Cells & Tissues':
                 prefix = <Lungs className={'op_title_prefix '+color_class}/>
                 break;
             case 'phenotypes':
@@ -228,7 +238,6 @@ export const PageTitleSimple = (props) => {
 
 // All other data page title
 export const op_title = (type, data, label, force_use_label, document_title) => {
-    // const type_uc = (type == 'phecode') ? 'PheWAS' : type.charAt(0).toUpperCase() + type.slice(1);
     let type_uc = '';
     switch(type) {
         case 'phecode':
@@ -237,8 +246,11 @@ export const op_title = (type, data, label, force_use_label, document_title) => 
         case 'score':
             type_uc = 'Genetic Score';
             break;
+        case 'cell': case 'tissue':
+            type_uc = 'Cell & Tissue';
+            break;
         default:
-            type_uc = type.charAt(0).toUpperCase() + type.slice(1);
+            type_uc = firstLetterUc(type);
             break;
     }
 
@@ -270,7 +282,7 @@ export const op_title = (type, data, label, force_use_label, document_title) => 
             color_class = 'color_hl';
             prefix = <Book className={'op_title_prefix '+color_class}/>
             break;
-        case 'tissue':
+        case 'cell': case 'tissue':
             prefix = <Lungs className={'op_title_prefix '+color_class}/>
             break;
     }
@@ -641,8 +653,8 @@ export const ancestry_labels = () => {
         'EUR': 'European',
         // 'GME': 'Greater Middle Eastern',
         'AMR': 'Hispanic or Latin American',
-        'OTH': 'Additional Diverse Ancestries',
-        'NR' : 'Not Reported',
+        // 'OTH': 'Additional Diverse Ancestries',
+        // 'NR' : 'Not Reported',
         'MAO': 'Multi-ancestry'
     }
 };
@@ -663,7 +675,7 @@ export const ancestry_names = {
     'South Asian': 'SAS',
     'Multi-ancestry': 'MAO',
     // 'Additional Diverse Ancestries': 'OTH',
-    'Not Reported': 'NR'
+    // 'Not Reported': 'NR'
 };
 
 
@@ -697,4 +709,48 @@ export const ancestry_label = (anc) => {
 export const display_ancestry = (ancestry) => {
     const ancestry_label_val = get_ancestry_name(ancestry);
     return <><span className={'me-2 align-middle anc_label anc_'+ancestry_label_val} title={ ancestry_label_val == 'MAO' &&  ancestry != 'Multi-ancestry' ? 'Multi-ancestry': ancestry} style={{lineHeight:"16px",marginBottom:"1px"}}></span><span className='align-middle'>{ancestry}</span></>
+}
+
+
+export const get_filtered_endpoint = (endpoint_suffix, filter_selection) => {
+    let filters_list = []
+    const default_stage = 'a';
+
+    for (const [key, value] of Object.entries(filter_selection)) {
+        // Ancestry
+        if (key == 'stage') {
+            continue;
+        }
+        if (key == 'anc' && value) {
+            const stage_value = filter_selection['stage'];
+            if (stage_value && stage_value != default_stage) {
+                filters_list.push(`stage:${stage_value}`);
+            }
+            else {
+                filters_list.push(`stage:${default_stage}`);
+            }
+        }
+        // Molecular type
+        if (key == 'mt_type' || key == 'phewas_mt_type') {
+            continue;
+        }
+        if (key == 'mt_id' && value) {
+            const mt_type = filter_selection['mt_type'];
+            filters_list.push(`mt_type:${mt_type}`);
+        }
+        if (key == 'phewas_mt_id' && value) {
+            const mt_type = filter_selection['phewas_mt_type'];
+            filters_list.push(`phewas_mt_type:${mt_type}`);
+        }
+
+        if (value) {
+            filters_list.push(`${key}:${value}`);
+        }
+    }
+    if (filters_list.length > 0) {
+        endpoint_suffix += (!endpoint_suffix.includes('?')) ? '?' : '&';
+        endpoint_suffix += 'table_filter='+filters_list.join(';')
+    }
+    consoleDev("NEW URL: "+endpoint_suffix);
+    return endpoint_suffix;
 }

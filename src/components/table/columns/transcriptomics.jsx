@@ -30,15 +30,18 @@ const default_transcriptomics_dataset_cols = [
 ]
 
 
-export const transcriptomics_columns = {
-    'RNAseq - Expression': default_transcriptomics_cols,
-    'RNAseq - Splicing': default_transcriptomics_cols
-};
+export const transcriptomics_columns = default_transcriptomics_cols;
+// export const transcriptomics_columns = {
+//     'RNAseq - Expression': default_transcriptomics_cols,
+//     'RNAseq - Splicing': default_transcriptomics_cols
+// };
 
-export const transcriptomics_dataset_columns = {
-    'RNAseq - Expression': default_transcriptomics_dataset_cols,
-    'RNAseq - Splicing': default_transcriptomics_dataset_cols
-};
+export const transcriptomics_dataset_columns = default_transcriptomics_dataset_cols;
+// export const transcriptomics_dataset_columns = {
+//     'RNAseq - Expression': default_transcriptomics_dataset_cols,
+//     'RNAseq - Single-Nucleus Expression': default_transcriptomics_dataset_cols,
+//     'RNAseq - Splicing': default_transcriptomics_dataset_cols
+// };
 
 
 export const transcriptomics_column_groups = {
@@ -49,6 +52,12 @@ export const transcriptomics_column_groups = {
         common_column_groups['ancestry']
     ],
     'RNAseq - Splicing': [
+        common_column_groups['molecular_trait_omics'],
+        common_column_groups['INTERVAL'],
+        common_column_groups['INTERVAL_withheld_subset'],
+        common_column_groups['ancestry']
+    ],
+    'RNAseq - Single-Nucleus Expression': [
         common_column_groups['molecular_trait_omics'],
         common_column_groups['INTERVAL'],
         common_column_groups['INTERVAL_withheld_subset'],

@@ -6,11 +6,11 @@ import { Sliders, Table } from 'react-bootstrap-icons';
 
 import { metabolomics_columns, metabolomics_column_groups } from '../../components/table/columns/metabolomics';
 import { proteomics_columns, proteomics_column_groups } from '../../components/table/columns/proteomics';
-import { transcriptomics_columns, transcriptomics_column_groups } from '../../components/table/columns/transcriptomics';
+import { transcriptomics_columns } from '../../components/table/columns/transcriptomics';
 import restApiCall from '../../components/RestAPI';
 import DataTableServer from '../../components/table/DataTableServer';
 import DatasetTable from '../../components/DatasetTable';
-import { op_subtitle, op_title, ancestry_labels, Header2Cards, omicspred_omics_type, stages_list } from '../../components/Common'
+import { op_subtitle, op_title, ancestry_labels, Header2Cards, omicspred_omics_type, stages_list, get_filtered_endpoint } from '../../components/Common'
 import { loading_data, scoresBadge, datasetBadge, thousandifyNumber, add_s_when_plural, sort_case_insensitive, ToggleID, ToggleCard, WarningNote } from '../../components/Generic';
 import AncestryLegend from '../../components/ancestry/AncestryLegend';
 import Href from '../../components/Href';
@@ -36,6 +36,7 @@ function Platform() {
     const [molecularTraitTypesList, setMolecularTraitTypesList] = useState([])
     const [selectedTissue, setSelectedTissue] = useState('')
     const [scoreEndpoint, setScoreEndpoint] = useState('');
+    const [filterSelection, setFilterSelection] = useState({});
 
 
     const url_suffix = platform+'?include_performance_metrics=0';
@@ -47,11 +48,11 @@ function Platform() {
     const get_molecular_trait_types_list = (type) => {
         switch(type) {
             case 'Metabolomics':
-                return ['Metabolite'];
+                return [{'label': 'Metabolite', 'value': 'Metabolite'}];
             case 'Proteomics':
-                return ['Gene','Protein'];
+                return [{'label': 'Gene', 'value': 'Gene'},{'label': 'Protein', 'value': 'Protein'},];
             case 'Transcriptomics':
-                return ['Gene'];
+                return [{'label': 'Gene', 'value': 'Gene'}];
             default:
                 return []
         }
@@ -72,35 +73,8 @@ function Platform() {
 
     const get_url_endpoint = (type) => {
         let endpoint_suffix = url_suffix;
-        let filters_list = []
-
         endpoint_suffix = get_url_endpoint_prefix(type,endpoint_suffix);
-
-        // Ancestry
-        if (selectedAncestry && selectedAncestry.length > 0) {
-            filters_list.push(`anc:${selectedAncestry}`);
-			const default_stage = 'a';
-			if (selectedStage && selectedStage != default_stage) {
-				filters_list.push(`stage:${selectedStage}`);
-			}
-			else {
-                filters_list.push(`stage:${default_stage}`)
-            }
-        }
-        if (selectedTissue && selectedTissue.length > 0) {
-            filters_list.push(`tissue:${selectedTissue}`)
-        }
-        if (IDInput && IDInput.length > 0) {
-            filters_list.push(`score_id:${IDInput}`)
-        }
-        if (molecularTrait && molecularTrait.length > 0) {
-            filters_list.push(`mt_id:${molecularTrait}`)
-            filters_list.push(`mt_type:${selectedMolecularTraitType}`)
-        }
-        if (filters_list.length > 0) {
-            endpoint_suffix += '&table_filter='+filters_list.join(';')
-        }
-        return endpoint_suffix;
+        return get_filtered_endpoint(endpoint_suffix,filterSelection)
     }
 
     const get_metadata_columns = (type) => {
@@ -116,10 +90,7 @@ function Platform() {
                 }
                 break;
             case 'Transcriptomics':
-                if (platform in transcriptomics_columns) {
-                    return transcriptomics_columns[platform];
-                }
-                break;
+                return transcriptomics_columns;
             default:
                 return [];
         }
@@ -144,11 +115,11 @@ function Platform() {
                     return proteomics_column_groups[platform];
                 }
                 break;
-            case 'Transcriptomics':
-                if (platform in transcriptomics_column_groups) {
-                    return transcriptomics_column_groups[platform];
-                }
-                break;
+            // case 'Transcriptomics':
+            //     if (platform in transcriptomics_column_groups) {
+            //         return transcriptomics_column_groups[platform];
+            //     }
+            //     break;
             default:
                 return [];
         }
@@ -254,32 +225,44 @@ function Platform() {
         )
     }
 
+    const updateFilterSelection = (type,value) => {
+        let filter_selection = filterSelection
+        filter_selection[type] = value
+        setFilterSelection(filter_selection);
+    }
+
     const updateScoreEndpoint = () => {
         setScoreEndpoint(get_url_endpoint(platformType));
     }
 
+    const handleAncestryChange = async (event) => {
+		setSelectedAncestry(event.target.value);
+		updateFilterSelection('anc',event.target.value);
+	}
+
+	const handleStageChange = async (event) => {
+		setSelectedStage(event.target.value);
+		updateFilterSelection('stage',event.target.value);
+	}
+
     const handleIDInput = async (event) => {
         setIDInput(event.target.value.trim());
+		updateFilterSelection('score_id',event.target.value);
     }
 
     const handleMolecularTraitTypeChange = async (event) => {
         setSelectedMolecularTraitType(event.target.value);
+		updateFilterSelection('mt_type',event.target.value);
     }
 
     const handleMolecularTraitInput = async (event) => {
         setMolecularTrait(event.target.value.trim());
+		updateFilterSelection('mt_id',event.target.value);
     }
 
     const handleTissueChange = async (event) => {
         setSelectedTissue(event.target.value);
-    }
-
-    const handleAncestryChange = async (event) => {
-        setSelectedAncestry(event.target.value);
-    }
-
-    const handleStageChange = async (event) => {
-        setSelectedStage(event.target.value);
+        updateFilterSelection('tissue',event.target.value);
     }
 
     useEffect(() => {
@@ -311,7 +294,7 @@ function Platform() {
                         <ToggleID title={op_subtitle('hl','Dataset',datasetData.length)} id='dataset_table' type='header' target='datasets table' open='1'/>
                     </div>
                     <div className='mb-3'>
-                        <div className='d-flex d-table-cell mb-5' id='dataset_table'>
+                        <div className='d-inline mb-5' id='dataset_table'>
                             <DatasetTable data={datasetData} page="platform" key='datasets' />
                         </div>
                     </div>
@@ -328,7 +311,7 @@ function Platform() {
                                 <div className="card p-0 me-3">
 
                                     <ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span className='mt-1'>Scores filter</span></>} id='filter_div' type='button_blue' open='1'/>
-                                    <div className="card-body d-table-cell p-2" id='filter_div'>
+                                    <div className="card-body d-inline p-2" id='filter_div'>
                                         <div className="card-text">
                                             <div className='op_filter_container_2'>
                                                 <div className='compact_form'>
@@ -343,9 +326,9 @@ function Platform() {
                                                         {/* Study Stage */}
                                                         {select_form_no_empty_value('Stage',selectedStage,stages_list,handleStageChange)}
                                                     </div>
-                                                    {/* Tissue */}
+                                                    {/* Cell/Tissue */}
                                                     { tissuesLabels && tissuesLabels.length > 1 ?
-                                                        select_form('Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)
+                                                        select_form('Cell & Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)
                                                         : ''
                                                     }
                                                     {/* OmicsPred ID */}

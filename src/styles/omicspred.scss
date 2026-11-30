@@ -2001,7 +2001,9 @@ fieldset {
         flex-direction: column;
         > div:not(:first-child) {
             border-left: none;
+            border-top: 1px solid $op_card_border;
             margin-top: 0.5rem !important;
+            padding-top: 0.5rem !important;
             .MuiFormControl-root {
                 margin-left: 0.5rem !important;
                 .MuiFormControl-root {
@@ -2103,7 +2105,9 @@ fieldset {
         flex-direction: column;
         > div:not(:first-child) {
             border-left: none;
+            border-top: 1px solid $op_card_border;
             margin-top: 0.5rem !important;
+            padding-top: 0.5rem !important;
         }
     }
 }

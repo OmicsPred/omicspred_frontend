@@ -8,7 +8,7 @@ const metabolite_id_col = {...common_cols['metabolite_id'], renderHeader: () => 
 const platform_type_col = {...common_cols['platform_type'],  field: 'dataset__platform__platform_master__type'}
 const platform_name_col = {...common_cols['platform_name'],  field: 'dataset__platform__platform_master__name'}
 const publication_col = {...common_cols['publication'],  field: 'dataset__publication__firstauthor'}
-const tissue_col = {...common_cols['tissue_label'], field: 'dataset__tissue__label'}
+const cell_tissue_col = {...common_cols['tissue_label'], field: 'dataset__tissue__label'}
 
 // Export Scores columns
 const scores_columns_part_1 = [
@@ -29,11 +29,11 @@ const scores_columns_part_2 = [
 
 const ancestry_cols_list = [ancestry_cols['ancestry_training'],ancestry_cols['ancestry_validation']]
 
-export const scores_columns = scores_columns_part_1.concat([tissue_col],scores_columns_part_2);
+export const scores_columns = scores_columns_part_1.concat([cell_tissue_col],scores_columns_part_2);
 const scores_columns_copy = [...scores_columns]
 export const scores_columns_with_ancestry = scores_columns_copy.concat(ancestry_cols_list);
 
-export const scores_columns_for_tissue = scores_columns_part_1.concat(scores_columns_part_2,ancestry_cols_list);
+export const scores_columns_for_cell_tissue = scores_columns_part_1.concat(scores_columns_part_2,ancestry_cols_list);
 
 export const publication_score_columns = {
     'start': [
@@ -67,7 +67,7 @@ export const score_molecular_trait_columns = [
     common_cols['score_name'],
     platform_type_col,
     platform_name_col,
-    tissue_col,
+    cell_tissue_col,
     common_cols['dataset_id'],
     publication_col,
     common_cols['variants_number'],
@@ -82,6 +82,8 @@ export const score_metabolite_columns = [
     common_cols['trait_reported'],
     // common_cols['platform_type'],
     platform_name_col,
+    cell_tissue_col,
+    common_cols['dataset_id'],
     publication_col,
     common_cols['variants_number'],
     ancestry_cols['ancestry_training'],

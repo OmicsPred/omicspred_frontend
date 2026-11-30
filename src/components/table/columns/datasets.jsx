@@ -401,13 +401,13 @@ const datasets_publication_columns_start = [
 export const datasets_publication_columns = datasets_publication_columns_start.concat(dataset_common_end)
 
 
-const datasets_tissue_columns_start = [
+const datasets_cell_tissue_columns_start = [
     columns_for_dataset['dataset_id'],
     columns_for_dataset['dataset_name'],
     common_cols['publication'],
     common_cols['platform_name_icon']
 ]
-export const datasets_tissue_columns = datasets_tissue_columns_start.concat(dataset_common_end)
+export const datasets_cell_tissue_columns = datasets_cell_tissue_columns_start.concat(dataset_common_end)
 
 
 export const dataset_column_groups = [
@@ -433,7 +433,7 @@ export const dataset_cohort_columns = [
     {
         field: 'cohort__name_short',
         headerName: 'Cohort',
-        minWidth: 100,
+        minWidth: 130,
         // flex: 0.5,
         renderCell: (params) => {
             const cohort = params.row.cohort;

@@ -251,7 +251,7 @@ function Score() {
                 { scoreData.publication ? <tr><td>Publication</td><td>{internal_publication_link(scoreData.publication,1)}</td></tr> : ''}
                 <tr><td>Platform</td><td>{internal_platform_link(platformData,1)}</td></tr>
                 <tr><td>Dataset</td><td>{ datasetName ? internal_dataset_link(datasetId, datasetName, 1) : internal_dataset_link(datasetId, undefined, 1) }</td></tr>
-                { tissueData ? <tr><td>Tissue</td><td>{internal_tissue_link(tissueData,1)}</td></tr> : ''}
+                { tissueData ? <tr><td>Mapped Cell/Tissue</td><td>{internal_tissue_link(tissueData,1)}</td></tr> : ''}
                 <tr><td>Method</td><td>{scoreData.method_name}</td></tr>
                 <tr><td>Reported Trait</td><td>{display_trait_reported()}</td></tr>
                 <tr><td>Number of Variants</td><td>{numberBadge(scoreData.variants_number)}</td></tr>

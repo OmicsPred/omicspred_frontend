@@ -7,6 +7,8 @@ import Href from './Href';
 
 const badge_classes = "badge rounded-pill badge-op";
 const badge_sq_classes = "badge badge-sq-op shadow";
+const expand_class = 'd-inline';
+const hidden_class = 'd-none';
 
 export const consoleDev = function(msg) {
     if (process.env.ENV_TYPE=='dev') {
@@ -166,13 +168,13 @@ export const ToggleID = (props) => {
         if (show) {
             setShow(false);
             if (element) {
-                element.classList.replace('d-table-cell','d-none');
+                element.classList.replace(expand_class,hidden_class);
             }
         }
         else {
             setShow(true);
             if (element) {
-                element.classList.replace('d-none','d-table-cell');
+                element.classList.replace(hidden_class,expand_class);
             }
         }
     }
@@ -200,7 +202,7 @@ export const ToggleID = (props) => {
 
 export const ToggleCard = (props) => {
     // Toggle element which is NOT directly under the same DOM element as the toggle button
-    const [show, setShow] = useState(props.open ? true : false);
+    const [show, setShow] = useState(props.open == "1" ? true : false);
     const element_id = props.id;
 
     useEffect(() => {}, [show])
@@ -218,14 +220,14 @@ export const ToggleCard = (props) => {
             setShow(false);
             setToggleClass(toggle_class_collapsed + toggle_class_suffix)
             if (element) {
-                element.classList.replace('d-table-cell','d-none');
+                element.classList.replace(expand_class,hidden_class);
             }
         }
         else {
             setShow(true);
             setToggleClass(toggle_class_expanded + toggle_class_suffix)
             if (element) {
-                element.classList.replace('d-none','d-table-cell');
+                element.classList.replace(hidden_class,expand_class);
             }
         }
     }

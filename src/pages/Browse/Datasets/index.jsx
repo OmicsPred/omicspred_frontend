@@ -6,8 +6,8 @@ import restApiCall from '../../../components/RestAPI';
 import DataTableServer from '../../../components/table/DataTableServer';
 import { datasets_browse_columns } from '../../../components/table/columns/datasets';
 import { fetch_count_data, browse_title } from '../components/Browse';
-import { Note, ToggleCard, consoleDev, sort_case_insensitive } from '../../../components/Generic';
-import { ancestry_labels, stages_list } from '../../../components/Common';
+import { Note, ToggleCard, sort_case_insensitive } from '../../../components/Generic';
+import { ancestry_labels, stages_list, get_filtered_endpoint } from '../../../components/Common';
 import AncestryLegend from '../../../components/ancestry/AncestryLegend';
 import { select_form, select_form_no_empty_value } from '../../../components/Form';
 
@@ -29,6 +29,7 @@ function Datasets() {
 	const [selectedOmicsType, setSelectedOmicsType] = useState('');
     const [selectedTissue, setSelectedTissue] = useState('')
     const [datasetsEndpoint, setDatasetsEndpoint] = useState(url_suffix);
+    const [filterSelection, setFilterSelection] = useState({});
 
     const ancestry_labels_data = ancestry_labels();
 
@@ -82,68 +83,44 @@ function Datasets() {
         }
     }
 
-    const get_url_endpoint = () => {
-        let endpoint_suffix = url_suffix;
-        let filters_list = []
-
-        // Ancestry
-        if (selectedAncestry && selectedAncestry.length > 0) {
-            filters_list.push(`anc:${selectedAncestry}`);
-            const default_stage = 'a';
-            if (selectedStage && selectedStage != default_stage) {
-				filters_list.push(`stage:${selectedStage}`);
-			}
-			else {
-                filters_list.push(`stage:${default_stage}`)
-            }
-        }
-        if (selectedPublication && selectedPublication.length > 0) {
-            filters_list.push(`publication:${selectedPublication}`)
-        }
-		if (selectedPlatform && selectedPlatform.length > 0) {
-            filters_list.push(`platform:${selectedPlatform}`)
-        }
-        if (selectedOmicsType && selectedOmicsType.length > 0) {
-            filters_list.push(`omics_type:${selectedOmicsType}`)
-        }
-        if (selectedTissue && selectedTissue.length > 0) {
-            filters_list.push(`tissue:${selectedTissue}`)
-        }
-        if (filters_list.length > 0) {
-            endpoint_suffix += (!endpoint_suffix.includes('?')) ? '?' : '&';
-            endpoint_suffix += 'table_filter='+filters_list.join(';')
-        }
-        consoleDev("NEW URL: "+endpoint_suffix);
-        return endpoint_suffix;
+    const updateFilterSelection = (type,value) => {
+        let filter_selection = filterSelection
+        filter_selection[type] = value
+        setFilterSelection(filter_selection);
     }
 
     const updateDatasetsEndpoint = () => {
-        setDatasetsEndpoint(get_url_endpoint());
-        consoleDev("NEW endpoint: "+datasetsEndpoint);
+        setDatasetsEndpoint(get_filtered_endpoint(url_suffix,filterSelection))
     }
 
     const handleAncestryChange = async (event) => {
         setSelectedAncestry(event.target.value);
+        updateFilterSelection('anc',event.target.value);
     }
 
     const handleStageChange = async (event) => {
         setSelectedStage(event.target.value);
+        updateFilterSelection('stage',event.target.value);
     }
 
     const handlePublicationChange = async (event) => {
         setSelectedPublication(event.target.value);
+        updateFilterSelection('publication',event.target.value);
     }
 
     const handlePlatformChange = async (event) => {
         setSelectedPlatform(event.target.value);
+        updateFilterSelection('platform',event.target.value);
     }
 
     const handleOmicsTypeChange = async (event) => {
         setSelectedOmicsType(event.target.value);
+        updateFilterSelection('omics_type',event.target.value);
     }
 
     const handleTissueChange = async (event) => {
         setSelectedTissue(event.target.value);
+        updateFilterSelection('tissue',event.target.value);
     }
 
     useEffect(() => {
@@ -174,7 +151,7 @@ function Datasets() {
                         <div className="card p-0 me-3">
                             {/* <div className="card-header"><h6 className="mb-0">Ancestry filter</h6></div> */}
                             <ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span className='mt-1'>Datasets filter</span></>} id='filter_div' type='button_blue' open='1'/>
-                            <div className="card-body d-table-cell p-2" id='filter_div'>
+                            <div className="card-body d-inline p-2" id='filter_div'>
                                 <div className="card-text">
                                     <div className='op_filter_container_3'>
                                         <div className='compact_form'>
@@ -186,8 +163,8 @@ function Datasets() {
                                                 {select_form('Ancestry',selectedAncestry,ancestry_labels_data,handleAncestryChange)}
                                                 {select_form_no_empty_value('Stage',selectedStage,stages_list,handleStageChange)}
                                                 <div className="op_form_h_sep"></div>
-                                                {/* Tissue */}
-                                                {select_form('Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)}
+                                                {/* Cell/Tissue */}
+                                                {select_form('Cell & Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)}
                                             </div>
                                         </div>
                                         <div className='compact_form'>
