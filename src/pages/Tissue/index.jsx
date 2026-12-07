@@ -40,7 +40,7 @@ function Tissue() {
 		const data = await restApiCall(element+'/'+tissue);
 		if (data && Object.keys(data).length) {
 			setTissueData(data);
-			const url = 'score/search?tissue_id='+data.id
+			const url = 'score/search?tissue_id='+data.id+'&website=1'
             setUrlScore(url)
 			setScoreEndpoint(url);
 			if (data.type == 'cell') {
@@ -60,7 +60,7 @@ function Tissue() {
 	}
 
 	const fetchPlatforms = async () => {
-		const platforms = await restApiCall('platform/all');
+		const platforms = await restApiCall('platform/all?tissue='+tissue);
 		if (platforms.results) {
 			let platforms_data = {};
 			let omics_types_list = [];
@@ -78,7 +78,7 @@ function Tissue() {
 	}
 
 	const fetchPublications = async () => {
-		const publications = await restApiCall('publication/all');
+		const publications = await restApiCall('publication/all?tissue='+tissue);
 		if (publications.results) {
 			let publications_data = {};
 			for (let i=0; i<publications.results.length; i++) {

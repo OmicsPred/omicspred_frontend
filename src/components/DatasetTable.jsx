@@ -17,12 +17,16 @@ const DatasetTable = (props) => {
 
     const dataset_columns = columns[props.page];
 
+    const external_filter = props.page == 'publication' ? true : false
+
     return (
         <div>
-            <div className='d-flex mb-3'>
-                <AncestryLegend />
-            </div>
-            <DataTable data={dataset} columns={dataset_columns} groups={dataset_column_groups}/>
+            { !external_filter ?
+                <div className='d-flex mb-3'>
+                    <AncestryLegend />
+                </div> : ''
+            }
+            <DataTable data={dataset} columns={dataset_columns} groups={dataset_column_groups} nosearchbar={external_filter ? "1": false}/>
         </div>
     )
 };
