@@ -147,7 +147,7 @@ function Datasets() {
             <div className='cards_filter_container_cols_3 mt-3 mb-3'>
                 {/* Filter Form */}
                 <div>
-                    { platforms  && publications && tissues && omicsTypes ?
+                    { platforms && publications && tissues && omicsTypes ?
                         <div className="card p-0 me-3">
                             {/* <div className="card-header"><h6 className="mb-0">Ancestry filter</h6></div> */}
                             <ToggleCard title={<><Sliders className='me-2 mt_minus_1px'/><span className='mt-1'>Datasets filter</span></>} id='filter_div' type='button_blue' open='1'/>

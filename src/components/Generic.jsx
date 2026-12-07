@@ -159,6 +159,7 @@ export const ToggleID = (props) => {
     const [show, setShow] = useState(props.open ? true : false);
     const element_id = props.id;
     const target = props.target ? props.target : 'content'
+    const expanded_class = props.in_table ? 'd-table-cell' : expand_class;
 
     useEffect(() => {}, [show])
 
@@ -168,13 +169,13 @@ export const ToggleID = (props) => {
         if (show) {
             setShow(false);
             if (element) {
-                element.classList.replace(expand_class,hidden_class);
+                element.classList.replace(expanded_class,hidden_class);
             }
         }
         else {
             setShow(true);
             if (element) {
-                element.classList.replace(hidden_class,expand_class);
+                element.classList.replace(hidden_class,expanded_class);
             }
         }
     }

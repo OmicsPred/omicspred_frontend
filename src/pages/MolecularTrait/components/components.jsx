@@ -64,7 +64,7 @@ export const MolecularTraitAssociation = (props) => {
 						<div className='d-flex'>
 							<div>
 								{ phenotypes.length > 1 ?
-									<ToggleID key={'toggle_phenotypes'} title={<><span className='font-bold'>{phenotypes.length}</span> associated phenotype entries</>} id="phenotypes_list"/>
+									<ToggleID key={'toggle_phenotypes'} title={<><span className='font-bold'>{phenotypes.length}</span> associated phenotype entries</>} id="phenotypes_list" in_table="1"/>
 									: phenotypes.map((data) => display_phenotype_link(data,phenotypes.length))
 								}
 							</div>
@@ -91,8 +91,8 @@ export const MolecularTraitAssociation = (props) => {
 					{/* <tr key='pathways'><td>{element_icon('pathway')}<span>Pathway{pathways.length > 1 && 's'} <TooltipHelp title='Pathway links provided by Reactome'/></span></td><td> */}
 					<tr key='pathways'><td>{element_icon('pathway')}<span><TooltipText text={<>Pathway{pathways.length > 1 && 's'}</>} title='Pathway links provided by Reactome'/></span></td><td>
 						{
-							pathways.length > 1 ?
-								<ToggleID key={'toggle_pathways'} title={<><span className='font-bold'>{pathways.length}</span> associated pathways</>} id="pathways"/>
+							pathways.length > 1 ? 
+								<ToggleID key={'toggle_pathways'} title={<><span className='font-bold'>{pathways.length}</span> associated pathways</>} id="pathways" in_table="1"/>
 								: pathways.map((data) => display_pathway_link(data,pathways.length))
 						}
 					</td></tr>

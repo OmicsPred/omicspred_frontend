@@ -22,8 +22,8 @@ export const stages_list = {
 
 export const cell_tissue_types = [
     {'label': 'All', 'value': 'cell_tissue'},
-    {'label': 'Cell', 'value': 'cell'},
-    {'label': 'Tissue', 'value': 'tissue'}
+    {'label': 'Single cell', 'value': 'cell'},
+    {'label': 'Tissue (bulk)', 'value': 'tissue'}
 ]
 
 export const internal_publication_link = (publication, show_icon) => {
