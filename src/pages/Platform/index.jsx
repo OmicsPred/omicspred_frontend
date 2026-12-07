@@ -59,13 +59,15 @@ function Platform() {
     }
 
     const get_url_endpoint_prefix = (type, endpoint_suffix) => {
+        const ext = endpoint_suffix.includes('?') ? '&' : '?';
+        let updated_endpoint_suffix = endpoint_suffix+ext+'website=1';
         switch(type) {
             case 'Metabolomics':
-                return "metabolomics/"+endpoint_suffix;
+                return "metabolomics/"+updated_endpoint_suffix;
             case 'Proteomics':
-                return "proteomics/"+endpoint_suffix;
+                return "proteomics/"+updated_endpoint_suffix;
             case 'Transcriptomics':
-                return "transcriptomics/"+endpoint_suffix;
+                return "transcriptomics/"+updated_endpoint_suffix;
             default:
                 return ''
         }
