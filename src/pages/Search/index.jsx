@@ -46,7 +46,7 @@ function Search() {
     const entities = {
         'pathway': 'Pathways',
         'phenotype': 'Phenotypes',
-        'tissue': 'Tissues'
+        'tissue': 'Cells/Tissues'
     }
     const entity_keys = Object.keys(entities);
 
@@ -274,6 +274,17 @@ function Search() {
         }
     }
 
+    function get_element_icon(element){
+        let icon_element = element.toLowerCase()
+        return element_icon(icon_element)
+    }
+
+    function get_element_label(element){
+        if (element.toLowerCase() == 'tissue') {
+            return 'Cell/Tissue';
+        }
+        return element;
+    }
 
     // Set option(s)
     useEffect(() => {
@@ -349,8 +360,8 @@ function Search() {
                                     <fieldset>
                                         <div className='op_search_result_legend'>
                                             { resultTypes && Object.keys(resultTypes).length > 0 ? Object.keys(resultTypes).map((data) => <div key={'legend_'+data} className="op_search_feature_legend mb-1" >
-                                                { element_icon(data.toLowerCase()) }
-                                                <span className='op_legend_label'>{data}</span>
+                                                { get_element_icon(data) }
+                                                <span className='op_legend_label'>{get_element_label(data)}</span>
                                                 <span className='badge badge-sq-op-sm op_color_default_font bg_white ms-2'>{resultTypes[data]}</span>
                                             </div>): ''}
                                         </div>
