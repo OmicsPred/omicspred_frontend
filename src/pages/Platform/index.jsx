@@ -28,6 +28,7 @@ function Platform() {
     const [platformTableColumns, setPlatformTableColumns] = useState([])
     const [platformTableColumnGroups, setPlatformTableColumnGroups] = useState([])
     const [platformVersions, setPlatformVersions] = useState([])
+    const [platformVersionsList, setPlatformVersionsList] = useState([])
     const [selectedAncestry, setSelectedAncestry] = useState('')
     const [selectedStage, setSelectedStage] = useState('a')
     const [IDInput, setIDInput] = useState('');
@@ -35,6 +36,7 @@ function Platform() {
     const [selectedMolecularTraitType, setSelectedMolecularTraitType] = useState('Gene');
     const [molecularTraitTypesList, setMolecularTraitTypesList] = useState([])
     const [selectedTissue, setSelectedTissue] = useState('')
+    const [selectedPlatformVersion, setSelectedPlatformVersion] = useState('')
     const [scoreEndpoint, setScoreEndpoint] = useState('');
     const [filterSelection, setFilterSelection] = useState({});
 
@@ -138,8 +140,12 @@ function Platform() {
         if (platform_sum_data) {
             setPlatformSumData(platform_sum_data);
             platform_sum_data.versions.sort()
-            setPlatformVersions(platform_sum_data.versions.join(', '));
-
+            setPlatformVersionsList(platform_sum_data.versions.join(', '));
+            let platform_versions = {}
+            for (let i=0;i<platform_sum_data.versions.length;i++) {
+                platform_versions[platform_sum_data.versions[i]] = platform_sum_data.versions[i];
+            }
+            setPlatformVersions(platform_versions);
             const omics_type = platform_sum_data.type;
             setScoreEndpoint(get_url_endpoint(omics_type));
             setPlatformType(omics_type)
@@ -267,6 +273,11 @@ function Platform() {
         updateFilterSelection('tissue',event.target.value);
     }
 
+    const handleVersionChange = async (event) => {
+        setSelectedPlatformVersion(event.target.value);
+        updateFilterSelection('platform_version',event.target.value);
+    }
+
     useEffect(() => {
         fetchPlatformSumData();
         fetchDatasetData();
@@ -274,7 +285,7 @@ function Platform() {
 
     useEffect(() => {
         updateScoreEndpoint(platformType);
-    },[selectedAncestry, selectedStage, selectedTissue, IDInput, molecularTrait, selectedMolecularTraitType]);
+    },[selectedAncestry, selectedStage, selectedTissue, IDInput, molecularTrait, selectedMolecularTraitType, selectedPlatformVersion]);
 
     return (
         <>
@@ -283,7 +294,7 @@ function Platform() {
                 {platformSumData && platformScoresCount ?
                     <Header2Cards
                         type_left='Platform'
-                        content_left={get_information_left_content(platformSumData, platformVersions)}
+                        content_left={get_information_left_content(platformSumData, platformVersionsList)}
                         type_right='Linked information'
                         content_right={get_information_right_content(platformScoresCount)}/>
                     : ''
@@ -295,7 +306,7 @@ function Platform() {
                     <div className='d-flex'>
                         <ToggleID title={op_subtitle('hl','Dataset',datasetData.length)} id='dataset_table' type='header' target='datasets table' open='1'/>
                     </div>
-                    <div className='mb-3'>
+                    <div className='mb-5'>
                         <div className='d-inline mb-5' id='dataset_table'>
                             <DatasetTable data={datasetData} page="platform" key='datasets' />
                         </div>
@@ -333,14 +344,21 @@ function Platform() {
                                                         select_form('Cell & Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)
                                                         : ''
                                                     }
-                                                    {/* OmicsPred ID */}
-                                                    {input_form('OmicsPred ID / Name','opgs_id',IDInput,handleIDInput)}
+                                                    {/* Platform version */}
+                                                    { platformVersions && Object.keys(platformVersions).length > 1 ?
+                                                        select_form('Platform Version',selectedPlatformVersion,platformVersions,handleVersionChange)
+                                                        : ''
+                                                    }
                                                 </div>
                                                 <div className='compact_form'>
-                                                    {/* Molecular Trait - Type */}
-                                                    {radio_form('Molecular Trait',selectedMolecularTraitType,molecularTraitTypesList,handleMolecularTraitTypeChange)}
-                                                    {/* Molecular Trait */}
-                                                    {input_form('ID / Name','mt_name_id',molecularTrait,handleMolecularTraitInput)}
+                                                    <div className="op_form_h_sep">
+                                                        {/* Molecular Trait - Type */}
+                                                        {radio_form('Molecular Trait',selectedMolecularTraitType,molecularTraitTypesList,handleMolecularTraitTypeChange)}
+                                                        {/* Molecular Trait */}
+                                                        {input_form('ID / Name','mt_name_id',molecularTrait,handleMolecularTraitInput)}
+                                                    </div>
+                                                    {/* OmicsPred ID */}
+                                                    {input_form('OmicsPred ID / Name','opgs_id',IDInput,handleIDInput)}
                                                 </div>
                                             </div>
                                         </div>

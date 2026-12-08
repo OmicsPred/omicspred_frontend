@@ -271,16 +271,6 @@ function Dataset() {
                     return metabolomics_column_groups[platform_name];
                 }
                 break;
-            // case 'Proteomics':
-            //     if (platform in proteomics_column_groups) {
-            //         return proteomics_column_groups[platform];
-            //     }
-            //     break;
-            // case 'Transcriptomics':
-            //     if (platform in transcriptomics_column_groups) {
-            //         return transcriptomics_column_groups[platform];
-            //     }
-            //     break;
             default:
                 return [];
         }
@@ -304,7 +294,7 @@ function Dataset() {
         let found_mcps = false
         for (let i=0; i< cohorts.length; i++) {
             const cohort = cohorts[i];
-            if (!skip_training_cohorts.includes(cohort.name_short)) {
+            if (skip_training_cohorts.includes(cohort.name_short)) {
                 found_mcps = true
             }
             else {
