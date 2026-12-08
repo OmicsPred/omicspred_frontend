@@ -22,7 +22,7 @@ const index2id = {
     'phenotype': 'Phenotype ID',
     'protein': 'Protein ID',
     'score': 'OmicsPred ID',
-    'tissue': 'Tissue ID',
+    'tissue': 'Cell/Tissue ID',
 }
 
 
@@ -158,6 +158,7 @@ export default function ResultCard(props) {
                                         { result_id == data.name && data.id ? <li><span className="line_key">{index2id[props.type]}</span>{data.id}{get_source_name(data)}{display_phenotype_category()}</li> : '' }
                                         { result_id == data.id && data.name ? <li><span className="line_key">Name</span>{data.name}</li> : '' }
                                         { props.type == 'pathway' ? display_molecular_trait_counts(data) : ''}
+                                        { data.reported_cell_tissue && data.reported_cell_tissue.length > 0 ? <li><span className="line_key"> Reported as</span>{data.reported_cell_tissue.join(', ')}</li> : '' }
                                         { data.scores_count && data.scores_count > 0 ? <li><span className="line_key">Scores count</span>{scoresBadge(data.scores_count)}</li>:'' }
                                         { data.phewas_count && data.phewas_count > 0 ? <li><span className="line_key">PheWAS associations</span>{phewasBadge(data.phewas_count)}{display_phenotype_reported_trait()}</li>:'' }
                                         { omics_types && omics_types.length > 0 ? <li><span className="line_key">Omics type{omics_types.length > 1 && 's'}</span><OmicsList omics={omics_types} key_prefix={result_id}/></li> : '' }

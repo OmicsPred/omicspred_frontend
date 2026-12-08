@@ -14,7 +14,11 @@ export const SidePanelFilter = (props) => {
 
     const display_entry = (data) => {
         if (props.filter.header == 'Group type') {
-            return <>{element_icon(data.toLowerCase())}<span className='op_legend_label'>{data}</span></>
+            let element = data.toLowerCase();
+            if (element == 'cells/tissues') {
+                element = 'tissue';
+            }
+            return <>{element_icon(element)}<span className='op_legend_label'>{data}</span></>
         }
         else {
             return data
