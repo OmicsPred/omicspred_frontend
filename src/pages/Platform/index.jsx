@@ -335,10 +335,13 @@ function Platform() {
                                                         </div>
                                                         {select_form('Ancestry',selectedAncestry,ancestry_labels_data,handleAncestryChange)}
                                                     </div>
-                                                    <div className="op_form_h_sep">
+                                                    <div>
                                                         {/* Study Stage */}
                                                         {select_form_no_empty_value('Stage',selectedStage,stages_list,handleStageChange)}
                                                     </div>
+                                                    { (tissuesLabels && tissuesLabels.length > 1) || (platformVersions && Object.keys(platformVersions).length > 1) ? 
+                                                        <div className="op_form_h_sep"></div>: ''
+                                                    }
                                                     {/* Cell/Tissue */}
                                                     { tissuesLabels && tissuesLabels.length > 1 ?
                                                         select_form('Cell & Tissue',selectedTissue,tissuesLabels,handleTissueChange,tissues)
