@@ -131,7 +131,8 @@ const columns_for_dataset = {
         renderCell: (params) => {
             const count_samples = params.row.samples_training.length + params.row.samples_validation.length;
             const publication_id = params.row.publication.id;
-            if (count_samples > 1 && publication_id == 'OPP000001') { // Temporary value
+            const publications = ['OPP000001','OPP000002']; // Temporary values
+            if (count_samples > 1 && publications.includes(publication_id)) { 
                 const dataset_id = params.row.id;
                 const platform_name = params.row.platform.name;
                 let plot_url = "/plot/"+platform_name+"/"+publication_id;

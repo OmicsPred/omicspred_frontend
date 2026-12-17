@@ -96,7 +96,7 @@ const Platforms = () => {
             return tissues_list;
         }
         else {
-            return(<ToggleDiv title={tissues_count+' tissues'}  content={tissues_list}/>)
+            return(<ToggleDiv title={tissues_count+' cells/tissues'}  content={tissues_list}/>)
         }
     }
 
